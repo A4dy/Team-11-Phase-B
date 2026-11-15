@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - Pet Match</title>
+</head>
+<body>
+  <!-- Entry point: separate login sections for customers and sitters, links to register -->
+
+  <h1>Pet Match</h1>
+
+  <!-- Customer login -->
+  <h2>Log In as a Customer</h2>
+
+  <form method="post" action="customer_home.html">
+    <input type="hidden" name="Account_Type" value="Customer">
+
+    <!--Customer Username field-->
+    <p>
+      <label for="customer_username">Username:</label>
+      <input type="text" id="customer_username" name="Username" required>
+    </p>
+
+    <!--Customer Password field-->
+    <p>
+      <label for="customer_password">Password:</label>
+      <input type="password" id="customer_password" name="Password" required>
+    </p>
+
+    <button type="submit">Log In as Customer</button>
+  </form>
+
+  <hr>
+
+  <!-- Sitter login -->
+  <h2>Log In as a Sitter</h2>
+
+  <form method="post" action="sitter_home.html">
+    <input type="hidden" name="Account_Type" value="Sitter">
+
+    <!--Sitter Username field-->
+    <p>
+      <label for="sitter_username">Username:</label>
+      <input type="text" id="sitter_username" name="Username" required>
+    </p>
+
+    <!--Sitter Password field -->
+    <p>
+      <label for="sitter_password">Password:</label>
+      <input type="password" id="sitter_password" name="Password" required>
+    </p>
+
+    <button type="submit">Log In as Sitter</button>
+  </form>
+
+  <hr>
+
+<!--Link to register-->
+  <p>New here? <a href="register.html">Create an account</a></p>
+
+</body>
+</html>
