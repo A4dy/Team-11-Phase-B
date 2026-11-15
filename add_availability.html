@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Availability - Pet Match</title>
+</head>
+<body>
+  <!-- Sitter adds a row to Availability_Window. Sitter_ID is the logged-in sitter. -->
+
+  <h1>Pet Match</h1>
+  <h2>Add an Availability Window</h2>
+
+  <p>
+    <a href="sitter_home.html">Sitter home</a> |
+    <a href="incoming_requests.html">Incoming requests</a>
+  </p>
+
+  <!-- Key is Sitter_ID + Date + Start_Time. The sitter supplies the end time. -->
+  <form method="post" action="sitter_home.html">
+
+    <p>
+      <label for="avail_date">Date:</label>
+      <input type="date" id="avail_date" name="Date" required>
+    </p>
+
+    <p>
+      <label for="avail_start">Start Time:</label>
+      <input type="time" id="avail_start" name="Start_Time" required>
+    </p>
+
+    <p>
+      <label for="avail_end">End Time:</label>
+      <input type="time" id="avail_end" name="End_Time" required>
+    </p>
+
+    <p>
+      <button type="submit">Save Window</button>
+    </p>
+
+  </form>
+
+  <h2>Your Windows</h2>
+  <!-- Each article is one Availability_Window row for this sitter. -->
+  <article>
+    <h3>November 20, 2026</h3>
+    <p>8:00 AM – 6:00 PM</p>
+  </article>
+  <article>
+    <h3>November 21, 2026</h3>
+    <p>12:00 PM – 8:00 PM</p>
+  </article>
+
+</body>
+</html>

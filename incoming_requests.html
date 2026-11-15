@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Incoming Requests - Pet Match</title>
+</head>
+<body>
+  <!-- Customer_Requests where Sitter_ID is the logged-in sitter. -->
+
+  <h1>Pet Match</h1>
+  <h2>Incoming Requests</h2>
+
+  <p>
+    <a href="sitter_home.html">Sitter home</a> |
+    <a href="add_availability.html">Add availability</a>
+  </p>
+
+  <!-- Pending request. Accept and Decline set Status on this Customer_Requests row. -->
+  <article>
+    <h3>Sam Ortiz — 1842 Oak Street</h3>
+    <p>November 20, 2026, 9:00 AM – 5:00 PM</p>
+    <p>Pets: Mochi (Shiba Inu, 4)</p>
+    <p>Notes: Morning walk, lunch, and an evening walk. Spare key is under the planter.</p>
+    <p>Status: Pending</p>
+    <p>Cost: $40</p>
+    <form method="post" action="incoming_requests.html">
+      <input type="hidden" name="Request_ID" value="1">
+      <input type="hidden" name="Status" value="Accepted">
+      <button type="submit">Accept</button>
+    </form>
+    <form method="post" action="incoming_requests.html">
+      <input type="hidden" name="Request_ID" value="1">
+      <input type="hidden" name="Status" value="Declined">
+      <button type="submit">Decline</button>
+    </form>
+  </article>
+
+  <hr>
+
+  <!-- Already answered, so there is no accept or decline. -->
+  <article>
+    <h3>Riley Chen — 90 Birch Lane</h3>
+    <p>November 18, 2026, 1:00 PM – 4:00 PM</p>
+    <p>Pets: Pip (Domestic shorthair, 2)</p>
+    <p>Notes: Feed at 2 PM. Indoor only.</p>
+    <p>Status: Accepted</p>
+    <p>Cost: $25</p>
+  </article>
+
+</body>
+</html>
