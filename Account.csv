@@ -1,0 +1,13 @@
+Account_ID,Username,Password_Hash,Fname,Lname,Address,Phone_Number,Account_Type
+1,maple01,hashA1,Ava,Chen,101 Oak Street,3125550101,Customer
+2,river02,hashA2,Noah,Patel,202 Pine Road,3125550102,Customer
+3,sunny03,hashA3,Mia,Garcia,303 Lake Avenue,3125550103,Customer
+4,cedar04,hashA4,Liam,Brooks,404 Hill Lane,3125550104,Customer
+5,cloud05,hashA5,Zoe,Kim,505 Elm Drive,3125550105,Customer
+6,sage06,hashA6,Ethan,Reed,606 Birch Court,3125550106,Customer
+7,olive07,hashA7,Ivy,Morgan,707 Maple Way,3125550107,Customer
+8,paws08,hashA8,Ella,Foster,808 Ash Street,3125550108,Customer
+9,trail09,hashA9,Jack,Turner,909 Cedar Road,3125550109,Sitter
+10,cozy10,hashA10,Ruby,Diaz,110 Willow Avenue,3125550110,Sitter
+11,bark11,hashA11,Owen,Price,211 Spruce Lane,3125550111,Sitter
+12,kind12,hashA12,Nora,Bell,312 Aspen Drive,3125550112,Sitter
