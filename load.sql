@@ -1,6 +1,6 @@
 USE PetMatchDB;
 
-LOAD DATA LOCAL INFILE 'Account.csv'
+LOAD DATA LOCAL INFILE 'data/Account.csv'
 INTO TABLE Account
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -17,7 +17,7 @@ IGNORE 1 ROWS
     Account_Type
 );
 
-LOAD DATA LOCAL INFILE 'Customer_Account.csv'
+LOAD DATA LOCAL INFILE 'data/Customer_Account.csv'
 INTO TABLE Customer_Account
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -27,7 +27,7 @@ IGNORE 1 ROWS
     Customer_Account_ID
 );
 
-LOAD DATA LOCAL INFILE 'Sitter_Account.csv'
+LOAD DATA LOCAL INFILE 'data/Sitter_Account.csv'
 INTO TABLE Sitter_Account
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -38,7 +38,7 @@ IGNORE 1 ROWS
     Star_Rating
 );
 
-LOAD DATA LOCAL INFILE 'Pet.csv'
+LOAD DATA LOCAL INFILE 'data/Pet.csv'
 INTO TABLE Pet
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -52,7 +52,7 @@ IGNORE 1 ROWS
     Pet_Notes
 );
 
-LOAD DATA LOCAL INFILE 'Availability_Window.csv'
+LOAD DATA LOCAL INFILE 'data/Availability_Window.csv'
 INTO TABLE Availability_Window
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -65,7 +65,7 @@ IGNORE 1 ROWS
     End_Time
 );
 
-LOAD DATA LOCAL INFILE 'Customer_Requests.csv'
+LOAD DATA LOCAL INFILE 'data/Customer_Requests.csv'
 INTO TABLE Customer_Requests
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
@@ -83,7 +83,7 @@ IGNORE 1 ROWS
     Cost
 );
 
-LOAD DATA LOCAL INFILE 'Request_Pet.csv'
+LOAD DATA LOCAL INFILE 'data/Request_Pet.csv'
 INTO TABLE Request_Pet
 FIELDS TERMINATED BY ','
 OPTIONALLY ENCLOSED BY '"'
