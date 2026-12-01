@@ -1,46 +1,80 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Sitter Search - Pet Match</title>
+	<title>Sitter Search - Pet Match</title>
 </head>
 <body>
-<p><a href="customer_home.html">Home</a></p>
-<a href="my_requests.html">My Requests</a>
-<button class = "Link">Request whoever is available</button>
+  <!-- Customer searches sitters by name, location, minimum rating, and date. -->
 
-<header><h1>In Your Area</h1></header>
-<!--Will need a CSS style and link rel.-->
-<div style = "height:400px;width:40%;overflow:auto;border:1px solid #5B5B5B">
-<article class = search>
-	<h3>name, star rating</h3>
-	<p>Pull avaliability window(s) from sitter database</p>
-    <p><a href='#'>Comments, if any</a></p>
-    <button class = "Link">Send in a request</button>
-</article>
-<article class = search>
-	<h3>Testing scroll box</h3>
-	<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-    <button class = "Link">Send in a request</button>
-</article>
-<article class = search>
-	<h3>There's three because I say so</h3>
-	<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-    <button class = "Link">Send in a request</button>
-</article>
-</div>
+  <h1>Pet Match</h1>
+  <h2>Find a Sitter</h2>
 
-<p></p>
+  <p>
+    <a href="customer_home.html">Customer home</a> |
+    <a href="my_requests.html">My requests</a> |
+    <a href="my_pets.html">My pets</a>
+  </p>
 
-<!-- ideally, this will be in an inline block-->
-<header><h1>Search by Name</h1></header>
-<input type="text" placeholder="Enter name here">
-<div style = "height:400px;width:40%;overflow:auto;border:1px solid #5B5B5B">
-	<article class = search>
-	<h3>matching name, star rating</h3>
-	<p>Pull avaliability window(s) from sitter database</p>
-    <p><a href='#'>Comments, if any</a></p>
-    <button class = "Link">Send in a request</button>
-</article>
-</div>
+  <!-- GET so the filters show in the URL. Matches Account.Fname/Lname/Address, Sitter_Account.Star_Rating, Availability_Window.Date. -->
+  <form method="get" action="search_sitters.html">
+
+    <p>
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="Name" placeholder="First or last name">
+    </p>
+
+    <p>
+      <label for="location">Location:</label>
+      <input type="text" id="location" name="Location" placeholder="Street, city, or area">
+    </p>
+
+    <p>
+      <label for="min_rating">Minimum rating:</label>
+      <select id="min_rating" name="Min_Rating">
+        <option value="0">Any</option>
+        <option value="3">3.0 and up</option>
+        <option value="4">4.0 and up</option>
+        <option value="4.5">4.5 and up</option>
+      </select>
+    </p>
+
+    <p>
+      <label for="search_date">Available on:</label>
+      <input type="date" id="search_date" name="Date">
+    </p>
+
+    <p>
+      <button type="submit">Search</button>
+      <a href="search_sitters.html">Clear filters</a>
+    </p>
+
+  </form>
+
+  <hr>
+
+  <h2>Results</h2>
+
+  <!-- One article per sitter. the names here are placeholders, when we use flask it should show results of the query. -->
+  <article>
+    <h3>Jack Turner &mdash; 4.8 stars</h3>
+  	<p>Location: 909 Cedar Road</p>
+  	<p>Available: Nov 16, 8:00 AM &ndash; 12:00 PM; Nov 17, 1:00 PM &ndash; 5:00 PM</p>
+  	<p><a href="view_sitter.html?Sitter_ID=9">View profile</a></p>
+  </article>
+
+  <hr>
+
+  <article>
+    <h3>Ruby Diaz &mdash; 4.6 stars</h3>
+  	<p>Location: 110 Willow Avenue</p>
+  	<p>Available: Nov 16, 9:00 AM &ndash; 3:00 PM; Nov 18, 8:00 AM &ndash; 11:00 AM</p>
+  	<p><a href="view_sitter.html?Sitter_ID=10">View profile</a></p>
+  </article>
+
+  <hr>
+
+  <!-- Shown instead of the articles when the search matches nobody. -->
+  <p><em>No sitters match your search. Try fewer filters.</em></p>
+
 </body>
 </html>
