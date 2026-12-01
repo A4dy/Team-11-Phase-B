@@ -1,9 +1,17 @@
 from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import check_password_hash
 from db import get_db
+from pets import pets_bp
+from sitters import sitters_bp
+from bookings import bookings_bp
+from availability import availability_bp
 
 app = Flask(__name__)
 app.secret_key = "petmatch-dev-key"
+app.register_blueprint(pets_bp)
+app.register_blueprint(sitters_bp)
+app.register_blueprint(bookings_bp)
+app.register_blueprint(availability_bp)
 
 @app.route("/test")
 def test():
