@@ -7,11 +7,16 @@
   <!-- Entry point: separate login sections for customers and sitters, links to register -->
 
   <h1>Pet Match</h1>
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+      <p style="color:red;">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
 
   <!-- Customer login -->
   <h2>Log In as a Customer</h2>
 
-  <form method="post" action="customer_home.html">
+  <form method="post" action="/login">
     <input type="hidden" name="Account_Type" value="Customer">
 
     <!--Customer Username field-->
@@ -34,7 +39,7 @@
   <!-- Sitter login -->
   <h2>Log In as a Sitter</h2>
 
-  <form method="post" action="sitter_home.html">
+  <form method="post" action="/login">
     <input type="hidden" name="Account_Type" value="Sitter">
 
     <!--Sitter Username field-->
@@ -55,7 +60,7 @@
   <hr>
 
 <!--Link to register-->
-  <p>New here? <a href="register.html">Create an account</a></p>
+  <p>New here? <a href="/register">Create an account</a></p>
 
 </body>
 </html>
