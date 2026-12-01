@@ -8,6 +8,9 @@ pets_bp = Blueprint("pets", __name__)
 #   /add_pet        Create: Show the form then when its submitted save the pet
 #   /edit_pet       Update: change age, breed, notes (not the name)
 #   /delete_pet     Delete: delete the pet
+#remember to validate pets, like they can have a negative age and so on
+#also make sure you deal with customers trying to delete a pet in an active request
+#you should use add_pet.html my_pets.html and edit_pet.html
 
 #testing I created it right
 @pets_bp.route("/my_pets")
