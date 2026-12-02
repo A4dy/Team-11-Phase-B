@@ -17,25 +17,37 @@
   </p>
 
   <!-- Every article is a Customer_Requests row: sitter, date, times, pets, notes, status, cost. -->
-  <article>
-    <h3>Jordan Lee</h3>
-    <p>November 20, 2026, 9:00 AM – 5:00 PM</p>
-    <p>Pets: Mochi</p>
-    <p>Notes: Morning walk, lunch, and an evening walk. Spare key is under the planter.</p>
-    <p>Status: Pending</p>
-    <p>Cost: $40</p>
-  </article>
+  
+{% if requests %}
+    {% for req in requests %}
+        <article>
+            <h3>{{ req.Sitter_Name }}</h3>
 
-  <hr>
+            <p>
+                {{ req.Date_Requested }},
+                {{ req.Start_Time }} – {{ req.End_Time }}
+            </p>
 
-  <article>
-    <h3>Any available sitter</h3>
-    <p>November 22, 2026, 6:00 PM – 9:00 PM</p>
-    <p>Pets: Pip</p>
-    <p>Notes: Dinner and a litter change. Indoor only.</p>
-    <p>Status: Accepted</p>
-    <p>Cost: $25</p>
-  </article>
+            <p>
+                Pets:
+                {% if req.Pets %}
+                    {{ req.Pets | join(", ") }}
+                {% else %}
+                    No pets listed
+                {% endif %}
+            </p>
+
+            <p>Notes: {{ req.Task_Notes or "None" }}</p>
+            <p>Status: {{ req.Status }}</p>
+            <p>Cost: ${{ req.Cost }}</p>
+        </article>
+
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>You haven't made any requests yet.</p>
+{% endif %}
+
 
 </body>
 </html>
