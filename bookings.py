@@ -285,3 +285,39 @@ def request_form():
 
     flash("Request submitted! Total cost: $" + str(cost))
     return redirect("/my_requests")
+
+
+
+@bookings_bp.route("/cancel_request", methods=["POST"])
+def cancel_request():
+    if session.get("account_type") != "Customer":
+        return redirect("/login")
+
+    customer_id = session.get("account_id")
+
+    try:
+        request_id = int(request.form.get("Request_ID", ""))
+    except (ValueError, TypeError):
+        flash("Invalid request.")
+        return redirect("/my_requests")
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE Customer_Requests
+                SET Status = 'Cancelled'
+                WHERE Request_ID = %s
+                  AND Customer_ID = %s
+                  AND Status IN ('Pending', 'Accepted')
+            """, (request_id, customer_id))
+
+            if cur.rowcount == 1:
+                flash("Request successfully cancelled.")
+            else:
+                flash("Request could not be cancelled. It may not exist or may already be completed.")
+    finally:
+        conn.close()
+
+    return redirect("/my_requests")
+
