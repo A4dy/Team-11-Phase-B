@@ -1,71 +1,96 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-  <title>New Request - Pet Match</title>
+    <title>New Request - Pet Match</title>
 </head>
 <body>
-  <!-- Customer creates a new Customer_Requests row and one Request_Pet row per selected pet. Customer_ID should be the logged in customer. -->
 
-  <h1>Pet Match</h1>
-  <h2>Request a Sitter</h2>
-
-  <p>
-    <a href="/customer_home">Customer home</a> |
-    <a href="/search_sitters">Search sitters</a> |
-    <a href="/my_requests">My requests</a> |
-    <a href="/my_pets">My pets</a>
-  </p>
-
-  <!-- Status starts as Pending. Cost is stored on the request when it is saved. -->
-  <form method="post" action="request">
-    <input type="hidden" name="Status" value="Pending">
-
-    <!-- Leave Sitter_ID blank to request any available sitter. -->
-    <p>
-      <label for="sitter_id">Sitter:</label>
-      <input type="text" id="sitter_id" name="Sitter_ID" placeholder="Leave blank for any sitter">
-    </p>
+    <h1>Pet Match</h1>
+    <h2>Request a Sitter</h2>
 
     <p>
-      <label for="date_requested">Date:</label>
-      <input type="date" id="date_requested" name="Date_Requested" required>
+        <a href="/customer_home">Customer home</a> |
+        <a href="/search_sitters">Search sitters</a> |
+        <a href="/my_requests">My requests</a> |
+        <a href="/my_pets">My pets</a>
     </p>
+
+    <form method="post" action="/request">
+
+        <input type="hidden" name="Status" value="Pending">
+
+        <p>
+            <label for="sitter_id">Sitter:</label>
+            <select id="sitter_id" name="Sitter_ID" required>
+                <option value="">Select a sitter</option>
+
+                {% for sitter in sitters %}
+                    <option value="{{ sitter.Sitter_ID }}">
+                        {{ sitter.Fname }} {{ sitter.Lname }}
+                        (Rating: {{ sitter.Star_Rating }})
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label for="date_requested">Date:</label>
+            <input type="date" id="date_requested"
+                   name="Date_Requested" required>
+        </p>
+
+        <p>
+            <label for="start_time">Start Time:</label>
+            <input type="time" id="start_time"
+                   name="Start_Time" required>
+        </p>
+
+        <p>
+            <label for="end_time">End Time:</label>
+            <input type="time" id="end_time"
+                   name="End_Time" required>
+        </p>
+
+        <fieldset>
+            <legend>Pets</legend>
+
+            {% if pets %}
+                {% for pet in pets %}
+                    <p>
+                        <input
+                            type="checkbox"
+                            id="pet_{{ loop.index }}"
+                            name="Pet_Name"
+                            value="{{ pet.Pet_Name }}"
+                        >
+                        <label for="pet_{{ loop.index }}">
+                            {{ pet.Pet_Name }}
+                            ({{ pet.Pet_Breed }}, {{ pet.Pet_Age }})
+                        </label>
+                    </p>
+                {% endfor %}
+            {% else %}
+                <p>You haven't added any pets yet.</p>
+            {% endif %}
+        </fieldset>
+
+        <p>
+            <label for="task_notes">Notes for the sitter:</label><br>
+            <textarea id="task_notes" name="Task_Notes"
+                      rows="4" cols="40"
+                      placeholder="Keys, feeding times, anything else"></textarea>
+        </p>
+
+        <p>
+            <button type="submit">Send Request</button>
+        </p>
+
+    </form>
 
     <p>
-      <label for="start_time">Start Time:</label>
-      <input type="time" id="start_time" name="Start_Time" required>
+        Pet not listed? <a href="/add_pet">Add a pet</a> first.
     </p>
-
-    <p>
-      <label for="end_time">End Time:</label>
-      <input type="time" id="end_time" name="End_Time" required>
-    </p>
-
-    <!-- Pet choices are the logged in customer's Pet rows. Each checked box becomes a new Request_Pet row. -->
-    <fieldset>
-      <legend>Pets</legend>
-      <p>
-        <input type="checkbox" id="pet_mochi" name="Pet_Name" value="Mochi">
-        <label for="pet_mochi">Mochi (Shiba Inu, 4) — two walks, no people food</label>
-      </p>
-      <p>
-        <input type="checkbox" id="pet_pip" name="Pet_Name" value="Pip">
-        <label for="pet_pip">Pip (Domestic shorthair, 2) — indoor only</label>
-      </p>
-    </fieldset>
-
-    <p>
-      <label for="task_notes">Notes for the sitter:</label><br>
-      <textarea id="task_notes" name="Task_Notes" rows="4" cols="40" placeholder="Keys, feeding times, anything else"></textarea>
-    </p>
-
-    <p>
-      <button type="submit">Send Request</button>
-    </p>
-
-  </form>
-
-  <p>Pet not listed? <a href="/add_pet">Add a pet</a> first.</p>
 
 </body>
 </html>
