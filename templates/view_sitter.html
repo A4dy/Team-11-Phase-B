@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sitter Profile - Pet Match</title>
+</head>
+<body>
+    <h1>Pet Match</h1>
+    <h2>Sitter Profile</h2>
+
+    <p>
+        <a href="/search_sitters">Back to Sitter Search</a>
+    </p>
+
+    <h3>{{ sitter.Fname }} {{ sitter.Lname }}</h3>
+
+    <p>Rating: {{ sitter.Star_Rating }} stars</p>
+    <p>Address: {{ sitter.Address }}</p>
+    <p>Phone: {{ sitter.Phone_Number }}</p>
+
+    <hr>
+
+    <h3>Availability</h3>
+
+    {% if availability %}
+        <ul>
+            {% for window in availability %}
+                <li>
+                    {{ window.Date }}:
+                    {{ window.Start_Time }} -
+                    {{ window.End_Time }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>This sitter has no availability listed.</p>
+    {% endif %}
+
+</body>
+</html>
+
