@@ -1,9 +1,18 @@
 
-from datetime import date, time
+from datetime import date, time, timedelta
 from flask import Blueprint, render_template, request, redirect, session, flash
 from db import get_db
 
 availability_bp = Blueprint("availability", __name__)
+
+def format_time(value):
+    if isinstance(value, timedelta):
+        total_seconds = int(value.total_seconds())
+        hours = total_seconds // 3600
+        minutes = (total_seconds % 3600) // 60
+        value = time(hours, minutes)
+
+    return value.strftime("%I:%M %p").lstrip("0")
 
 # ROUTES TO BUILD (sitters only):
 #   /add_availability
