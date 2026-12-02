@@ -371,3 +371,43 @@ def incoming_requests():
         requests=requests_list
     )
 
+
+@availability_bp.route("/respond_request", methods=["POST"])
+def respond_request():
+    if session.get("account_type") != "Sitter":
+        return redirect("/login")
+
+    sitter_id = session.get("account_id")
+
+    try:
+        request_id = int(request.form.get("Request_ID", ""))
+        new_status = request.form.get("Status", "")
+    except (ValueError, TypeError):
+        flash("Invalid request.")
+        return redirect("/incoming_requests")
+
+    if new_status not in ("Accepted", "Declined"):
+        flash("Invalid response.")
+        return redirect("/incoming_requests")
+
+    conn = get_db()
+
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                UPDATE Customer_Requests
+                SET Status = %s
+                WHERE Request_ID = %s
+                  AND Sitter_ID = %s
+                  AND Status = 'Pending'
+            """, (new_status, request_id, sitter_id))
+
+            if cur.rowcount == 0:
+                flash("Request not found or it has already been answered.")
+            else:
+                flash(f"Request successfully {new_status.lower()}!")
+
+    finally:
+        conn.close()
+
+    return redirect("/incoming_requests")
