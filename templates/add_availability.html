@@ -9,6 +9,12 @@
   <h1>Pet Match</h1>
   <h2>Add an Availability Window</h2>
 
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+
   <p>
     <a href="/sitter_home">Sitter home</a> |
     <a href="/incoming_requests">Incoming requests</a>
@@ -39,6 +45,16 @@
   </form>
 
   <h2>Your Windows</h2>
-
+  {% if windows %}
+    {% for window in windows %}
+        <article>
+            <h3>{{ window.Date }}</h3>
+            <p>{{ window.Start_Time }} – {{ window.End_Time }}</p>
+        </article>
+    {% endfor %}
+  {% else %}
+    <p>You haven't added any availability windows yet.</p>
+  {% endif %}
+  
 </body>
 </html>
