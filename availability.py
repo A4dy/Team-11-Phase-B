@@ -285,6 +285,8 @@ def delete_window():
     finally:
         conn.close()
 
+    return redirect("/add_availability")
+
 
 
 @availability_bp.route("/incoming_requests")
@@ -363,8 +365,6 @@ def incoming_requests():
 
     finally:
         conn.close()
-
-    return redirect("/add_availability")
 
     return render_template(
         "incoming_requests.html",
