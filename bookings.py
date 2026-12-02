@@ -1,4 +1,6 @@
 from datetime import date, time
+from decimal import Decimal
+import pymysql
 from flask import Blueprint, render_template, request, redirect, session, flash
 from db import get_db
 
@@ -82,6 +84,50 @@ def my_requests():
     )
 
 
+def show_form(customer_id, form=None, cost=None):
+    # Shows the request form. "form" is what the user already typed
+    # (so it is not lost) and "cost" is the calculated cost, if any.
+    if form is None:
+        form = {}
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    S.Sitter_Account_ID AS Sitter_ID,
+                    A.Fname,
+                    A.Lname,
+                    S.Star_Rating
+                FROM Sitter_Account S
+                JOIN Account A
+                    ON S.Sitter_Account_ID = A.Account_ID
+                ORDER BY A.Fname, A.Lname
+            """)
+            sitters = cur.fetchall()
+
+            cur.execute("""
+                SELECT Pet_Name, Pet_Age, Pet_Breed
+                FROM Pet
+                WHERE Customer_ID = %s
+                ORDER BY Pet_Name
+            """, (customer_id,))
+            pets = cur.fetchall()
+    finally:
+        conn.close()
+
+    selected_pets = form.getlist("Pet_Name") if hasattr(form, "getlist") else []
+
+    return render_template(
+        "request_form.html",
+        sitters=sitters,
+        pets=pets,
+        form=form,
+        selected_pets=selected_pets,
+        cost=cost
+    )
+
+
 @bookings_bp.route("/request", methods=["GET", "POST"])
 def request_form():
     if session.get("account_type") != "Customer":
@@ -91,37 +137,7 @@ def request_form():
 
     # Display the form
     if request.method == "GET":
-        conn = get_db()
-        try:
-            with conn.cursor() as cur:
-                cur.execute("""
-                    SELECT
-                        S.Sitter_Account_ID AS Sitter_ID,
-                        A.Fname,
-                        A.Lname,
-                        S.Star_Rating
-                    FROM Sitter_Account S
-                    JOIN Account A
-                        ON S.Sitter_Account_ID = A.Account_ID
-                    ORDER BY A.Fname, A.Lname
-                """)
-                sitters = cur.fetchall()
-
-                cur.execute("""
-                    SELECT Pet_Name, Pet_Age, Pet_Breed
-                    FROM Pet
-                    WHERE Customer_ID = %s
-                    ORDER BY Pet_Name
-                """, (customer_id,))
-                pets = cur.fetchall()
-        finally:
-            conn.close()
-
-        return render_template(
-            "request_form.html",
-            sitters=sitters,
-            pets=pets
-        )
+        return show_form(customer_id)
 
     # Process the submitted form
     try:
@@ -156,6 +172,32 @@ def request_form():
     if not pet_names:
         flash("Please select at least one pet.")
         return redirect("/request")
+
+    # Convert the requested times to seconds since midnight
+    requested_start = (
+        start_time.hour * 3600
+        + start_time.minute * 60
+        + start_time.second
+    )
+
+    requested_end = (
+        end_time.hour * 3600
+        + end_time.minute * 60
+        + end_time.second
+    )
+
+    # Calculate the cost: $10 per hour per pet
+    hours = Decimal(requested_end - requested_start) / Decimal(3600)
+    cost = (hours * Decimal("10") * len(pet_names)).quantize(Decimal("0.01"))
+
+    # The Cost column is DECIMAL(5,2), so it cannot be more than 999.99
+    if cost > Decimal("999.99"):
+        flash("That request costs more than $999.99. Shorten the time or select fewer pets.")
+        return redirect("/request")
+
+    # "Calculate Cost" button: show the cost on the form and stop here
+    if request.form.get("action") == "calculate":
+        return show_form(customer_id, request.form, cost)
 
     conn = get_db()
     try:
@@ -201,19 +243,6 @@ def request_form():
     finally:
         conn.close()
 
-    # Convert the requested times to seconds since midnight
-    requested_start = (
-        start_time.hour * 3600
-        + start_time.minute * 60
-        + start_time.second
-    )
-
-    requested_end = (
-        end_time.hour * 3600
-        + end_time.minute * 60
-        + end_time.second
-    )
-
     # The entire request must fit inside one availability window
     fits_availability = any(
         requested_start >= window["Start_Seconds"]
@@ -225,7 +254,34 @@ def request_form():
         flash("The requested time must fit within one of the sitter's availability windows.")
         return redirect("/request")
 
-    # All validation passed. The request cannot be inserted until
-    # the project team confirms how Cost should be calculated.
-    flash("Your request details are valid, but submission is not available until the cost calculation is finalized.")
-    return redirect("/request")
+    # Insert the request, then one Request_Pet row for each selected pet
+    conn = get_db()
+    try:
+        conn.begin()
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO Customer_Requests
+                    (Customer_ID, Sitter_ID, Start_Time, End_Time,
+                     Date_Requested, Task_Notes, Status, Cost)
+                VALUES (%s, %s, %s, %s, %s, %s, 'Pending', %s)
+            """, (customer_id, sitter_id, start_time, end_time,
+                  requested_date, task_notes or None, cost))
+
+            request_id = cur.lastrowid
+
+            for pet_name in pet_names:
+                cur.execute("""
+                    INSERT INTO Request_Pet (Request_ID, Customer_ID, Pet_Name)
+                    VALUES (%s, %s, %s)
+                """, (request_id, customer_id, pet_name))
+
+        conn.commit()
+    except pymysql.MySQLError:
+        conn.rollback()
+        flash("Database error. Your request was not saved.")
+        return redirect("/request")
+    finally:
+        conn.close()
+
+    flash("Request submitted! Total cost: $" + str(cost))
+    return redirect("/my_requests")
