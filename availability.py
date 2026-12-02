@@ -276,4 +276,93 @@ def delete_window():
     finally:
         conn.close()
 
+
+
+@availability_bp.route("/incoming_requests")
+def incoming_requests():
+    if session.get("account_type") != "Sitter":
+        return redirect("/login")
+
+    sitter_id = session.get("account_id")
+
+    conn = get_db()
+
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    cr.Request_ID,
+                    cr.Date_Requested,
+                    cr.Start_Time,
+                    cr.End_Time,
+                    cr.Task_Notes,
+                    cr.Status,
+                    cr.Cost,
+                    a.Fname,
+                    a.Lname,
+                    a.Address,
+                    p.Pet_Name,
+                    p.Pet_Breed,
+                    p.Pet_Age
+                FROM Customer_Requests cr
+                JOIN Account a
+                    ON cr.Customer_ID = a.Account_ID
+                LEFT JOIN Request_Pet rp
+                    ON cr.Request_ID = rp.Request_ID
+                    AND cr.Customer_ID = rp.Customer_ID
+                LEFT JOIN Pet p
+                    ON rp.Customer_ID = p.Customer_ID
+                    AND rp.Pet_Name = p.Pet_Name
+                WHERE cr.Sitter_ID = %s
+                ORDER BY cr.Date_Requested, cr.Start_Time
+            """, (sitter_id,))
+
+            rows = cur.fetchall()
+
+            # Group pets belonging to the same request
+            requests_by_id = {}
+
+            for row in rows:
+                request_id = row["Request_ID"]
+
+                if request_id not in requests_by_id:
+                    requests_by_id[request_id] = {
+                        "Request_ID": request_id,
+                        "Customer_Name": (
+                            row["Fname"] + " " + row["Lname"]
+                        ),
+                        "Address": row["Address"],
+                        "Date": row["Date_Requested"].strftime(
+                            "%B %d, %Y"
+                        ),
+                        "Start_Time": row["Start_Time"].strftime(
+                            "%I:%M %p"
+                        ).lstrip("0"),
+                        "End_Time": row["End_Time"].strftime(
+                            "%I:%M %p"
+                        ).lstrip("0"),
+                        "Task_Notes": row["Task_Notes"],
+                        "Status": row["Status"],
+                        "Cost": row["Cost"],
+                        "Pets": []
+                    }
+
+                if row["Pet_Name"]:
+                    requests_by_id[request_id]["Pets"].append({
+                        "Name": row["Pet_Name"],
+                        "Breed": row["Pet_Breed"],
+                        "Age": row["Pet_Age"]
+                    })
+
+            requests_list = list(requests_by_id.values())
+
+    finally:
+        conn.close()
+
+    return render_template(
+        "incoming_requests.html",
+        requests=requests_list
+    )
+
+
     return redirect("/add_availability")
