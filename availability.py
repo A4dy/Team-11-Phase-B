@@ -1,3 +1,4 @@
+
 from datetime import date, time
 from flask import Blueprint, render_template, request, redirect, session, flash
 from db import get_db
@@ -5,14 +6,12 @@ from db import get_db
 availability_bp = Blueprint("availability", __name__)
 
 # ROUTES TO BUILD (sitters only):
-#   /add_availability     Create + Read: show the form and sitter windows, update data when sitter confirms
-#   /edit_window          Update: change Start_Time and/or End_Time,
-#   /delete_window        Delete: delete a window
-#   /incoming_requests    Read: requests sent to this sitter, with the customer's name, address, and pets
-#   /respond_request      Update: set Status to 'Accepted' or 'Declined'
-#remember to validate things like end time needs to be after start time and the date cant be in the past
-#Date and Start_Time are the primary key
-#you should use add_availability.html, incoming_requests.html, edit_window.html (someone needs to make that last one)
+#   /add_availability
+#   /edit_window
+#   /delete_window
+#   /incoming_requests
+#   /respond_request
+
 
 @availability_bp.route("/add_availability", methods=["GET", "POST"])
 def add_availability():
@@ -74,6 +73,15 @@ def add_availability():
     conn = get_db()
     try:
         with conn.cursor() as cur:
+
+            # Automatically remove past availability windows
+            cur.execute("""
+                DELETE FROM Availability_Window
+                WHERE Sitter_ID = %s
+                  AND Date < %s
+            """, (sitter_id, date.today()))
+
+            # Retrieve remaining availability windows
             cur.execute("""
                 SELECT Date, Start_Time, End_Time
                 FROM Availability_Window
@@ -133,7 +141,6 @@ def edit_window():
                     flash("Availability window not found.")
                     return redirect("/add_availability")
 
-                # Format times for HTML time inputs (HH:MM)
                 window["Start_Time"] = str(window["Start_Time"])[:5].zfill(5)
                 window["End_Time"] = str(window["End_Time"])[:5].zfill(5)
 
@@ -229,6 +236,8 @@ def edit_window():
     finally:
         conn.close()
 
+    return redirect("/add_availability")
+
 
 @availability_bp.route("/delete_window", methods=["POST"])
 def delete_window():
@@ -239,10 +248,10 @@ def delete_window():
 
     try:
         original_date = date.fromisoformat(
-            request.form.get("Date", "")
+            request.form.get("Date", "").strip()
         )
         original_start = time.fromisoformat(
-            request.form.get("Start_Time", "")
+            request.form.get("Start_Time", "").strip()
         )
     except (ValueError, TypeError):
         flash("Invalid availability window.")
@@ -266,7 +275,5 @@ def delete_window():
 
     finally:
         conn.close()
-
-    return redirect("/add_availability")    
 
     return redirect("/add_availability")
