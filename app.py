@@ -69,3 +69,10 @@ def sitter_home():
     if session.get("account_type") != "Sitter":
         return redirect("/login")
     return render_template("sitter_home.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect("/login")
