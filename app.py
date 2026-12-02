@@ -14,14 +14,6 @@ app.register_blueprint(sitters_bp)
 app.register_blueprint(bookings_bp)
 app.register_blueprint(availability_bp)
 
-@app.route("/test")
-def test():
-    conn = get_db()
-    with conn.cursor() as cur:
-        cur.execute("SELECT Account_ID, Username, Account_Type FROM Account")
-        rows = cur.fetchall()
-    conn.close()
-    return "<br>".join(f"{r['Account_ID']} {r['Username']} {r['Account_Type']}" for r in rows)
 
 @app.route("/")
 @app.route("/login", methods=["GET"])
