@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,38 +17,48 @@
     <a href="/add_pet">Add a pet</a>
   </p>
 
-  <!-- Every article is a Customer_Requests row: sitter, date, times, pets, notes, status, cost. -->
-  
-{% if requests %}
-    {% for req in requests %}
-        <article>
-            <h3>{{ req.Sitter_Name }}</h3>
-
-            <p>
-                {{ req.Date_Requested }},
-                {{ req.Start_Time }} – {{ req.End_Time }}
-            </p>
-
-            <p>
-                Pets:
-                {% if req.Pets %}
-                    {{ req.Pets | join(", ") }}
-                {% else %}
-                    No pets listed
-                {% endif %}
-            </p>
-
-            <p>Notes: {{ req.Task_Notes or "None" }}</p>
-            <p>Status: {{ req.Status }}</p>
-            <p>Cost: ${{ req.Cost }}</p>
-        </article>
-
-        <hr>
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+      <p>{{ message }}</p>
     {% endfor %}
-{% else %}
-    <p>You haven't made any requests yet.</p>
-{% endif %}
+  {% endwith %}
 
+  {% if requests %}
+    {% for req in requests %}
+      <article>
+        <h3>{{ req.Sitter_Name }}</h3>
+
+        <p>
+          {{ req.Date_Requested }},
+          {{ req.Start_Time }} – {{ req.End_Time }}
+        </p>
+
+        <p>
+          Pets:
+          {% if req.Pets %}
+            {{ req.Pets | join(", ") }}
+          {% else %}
+            No pets listed
+          {% endif %}
+        </p>
+
+        <p>Notes: {{ req.Task_Notes or "None" }}</p>
+        <p>Status: {{ req.Status }}</p>
+        <p>Cost: ${{ req.Cost }}</p>
+
+        {% if req.Status == "Pending" or req.Status == "Accepted" %}
+          <form method="POST" action="/cancel_request">
+            <input type="hidden" name="Request_ID" value="{{ req.Request_ID }}">
+            <button type="submit">Cancel Request</button>
+          </form>
+        {% endif %}
+      </article>
+
+      <hr>
+    {% endfor %}
+  {% else %}
+    <p>You haven't made any requests yet.</p>
+  {% endif %}
 
 </body>
 </html>
