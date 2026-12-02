@@ -13,9 +13,70 @@ bookings_bp = Blueprint("bookings", __name__)
 #you should use request_form.html and my_requests.html
 
 
-#making sure I created this right
 @bookings_bp.route("/my_requests")
 def my_requests():
     if session.get("account_type") != "Customer":
         return redirect("/login")
-    return "my_requests works"
+
+    customer_id = session.get("account_id")
+
+    sql = """
+        SELECT
+            CR.Request_ID,
+            CR.Date_Requested,
+            CR.Start_Time,
+            CR.End_Time,
+            CR.Task_Notes,
+            CR.Status,
+            CR.Cost,
+            A.Fname AS Sitter_Fname,
+            A.Lname AS Sitter_Lname,
+            RP.Pet_Name
+        FROM Customer_Requests CR
+        JOIN Account A
+            ON CR.Sitter_ID = A.Account_ID
+        LEFT JOIN Request_Pet RP
+            ON CR.Request_ID = RP.Request_ID
+            AND CR.Customer_ID = RP.Customer_ID
+        WHERE CR.Customer_ID = %s
+        ORDER BY CR.Date_Requested DESC, CR.Start_Time
+    """
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, (customer_id,))
+            rows = cur.fetchall()
+    finally:
+        conn.close()
+
+    requests_by_id = {}
+
+    for row in rows:
+        request_id = row["Request_ID"]
+
+        if request_id not in requests_by_id:
+            requests_by_id[request_id] = {
+                "Request_ID": request_id,
+                "Date_Requested": row["Date_Requested"],
+                "Start_Time": row["Start_Time"],
+                "End_Time": row["End_Time"],
+                "Task_Notes": row["Task_Notes"],
+                "Status": row["Status"],
+                "Cost": row["Cost"],
+                "Sitter_Name": (
+                    row["Sitter_Fname"] + " " + row["Sitter_Lname"]
+                ),
+                "Pets": []
+            }
+
+        if row["Pet_Name"] is not None:
+            requests_by_id[request_id]["Pets"].append(
+                row["Pet_Name"]
+            )
+
+    return render_template(
+        "my_requests.html",
+        requests=list(requests_by_id.values())
+    )
+
