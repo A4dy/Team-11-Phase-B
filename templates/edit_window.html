@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Availability - Pet Match</title>
+</head>
+<body>
+
+    <h1>Pet Match</h1>
+    <h2>Edit Availability Window</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <p>
+        <a href="/sitter_home">Sitter home</a> |
+        <a href="/add_availability">Your Availability</a> |
+        <a href="/incoming_requests">Incoming Requests</a>
+    </p>
+  
+<form method="post" action="/edit_window">
+    <input type="hidden" name="Original_Date" value="{{ window.Date }}">
+    <input type="hidden" name="Original_Start_Time" value="{{ window.Start_Time }}">
+
+    <p>
+        <label for="avail_date">Date:</label>
+        <input type="date" id="avail_date" name="Date" value="{{ window.Date }}" required>
+    </p>
+
+    <p>
+        <label for="avail_start">Start Time:</label>
+        <input type="time" id="avail_start" name="Start_Time" value="{{ window.Start_Time }}" required>
+    </p>
+
+    <p>
+        <label for="avail_end">End Time:</label>
+        <input type="time" id="avail_end" name="End_Time" value="{{ window.End_Time }}" required>
+    </p>
+
+    <button type="submit">Save Changes</button>
+
+</form>
+
+</body>
+</html>
