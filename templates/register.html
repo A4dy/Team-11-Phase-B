@@ -8,8 +8,14 @@
   <h1>Pet Match</h1>
   <h2>Create an Account</h2>
 
-  <!--User enters account info, when complete they are sent to login.html -->
-  <form method="post" action="login.html">
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+      <p style="color:red;">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+  
+  <!-- -->
+  <form method="post" action="/register">
 
     <!--username field -->
     <p>
@@ -62,7 +68,7 @@
 
   </form>
   <!--Link back to login page -->
-  <p>Already have an account? <a href="login.html">Log in</a></p>
+  <p>Already have an account? <a href="/login">Log in</a></p>
   
 </body>
 </html>
