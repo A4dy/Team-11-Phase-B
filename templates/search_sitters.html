@@ -1,80 +1,93 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<title>Sitter Search - Pet Match</title>
+    <title>Sitter Search - Pet Match</title>
 </head>
 <body>
-  <!-- Customer searches sitters by name, location, minimum rating, and date. -->
-
-  <h1>Pet Match</h1>
-  <h2>Find a Sitter</h2>
-
-  <p>
-    <a href="customer_home.html">Customer home</a> |
-    <a href="my_requests.html">My requests</a> |
-    <a href="my_pets.html">My pets</a>
-  </p>
-
-  <!-- GET so the filters show in the URL. Matches Account.Fname/Lname/Address, Sitter_Account.Star_Rating, Availability_Window.Date. -->
-  <form method="get" action="search_sitters.html">
+    <h1>Pet Match</h1>
+    <h2>Find a Sitter</h2>
 
     <p>
-      <label for="name">Name:</label>
-      <input type="text" id="name" name="Name" placeholder="First or last name">
+        <a href="/customer_home">Customer home</a> |
+        <a href="/my_requests">My requests</a> |
+        <a href="/my_pets">My pets</a>
     </p>
 
-    <p>
-      <label for="location">Location:</label>
-      <input type="text" id="location" name="Location" placeholder="Street, city, or area">
-    </p>
+    <form method="get" action="/search_sitters">
+        <p>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="Name"
+                   placeholder="First or last name"
+                   value="{{ name }}">
+        </p>
 
-    <p>
-      <label for="min_rating">Minimum rating:</label>
-      <select id="min_rating" name="Min_Rating">
-        <option value="0">Any</option>
-        <option value="3">3.0 and up</option>
-        <option value="4">4.0 and up</option>
-        <option value="4.5">4.5 and up</option>
-      </select>
-    </p>
+        <p>
+            <label for="location">Location:</label>
+            <input type="text" id="location" name="Location"
+                   placeholder="Street, city, or area"
+                   value="{{ location }}">
+        </p>
 
-    <p>
-      <label for="search_date">Available on:</label>
-      <input type="date" id="search_date" name="Date">
-    </p>
+        <p>
+            <label for="min_rating">Minimum rating:</label>
+            <select id="min_rating" name="Min_Rating">
+                <option value="0" {% if min_rating == 0 %}selected{% endif %}>Any</option>
+                <option value="3" {% if min_rating == 3 %}selected{% endif %}>3.0 and up</option>
+                <option value="4" {% if min_rating == 4 %}selected{% endif %}>4.0 and up</option>
+                <option value="4.5" {% if min_rating == 4.5 %}selected{% endif %}>4.5 and up</option>
+            </select>
+        </p>
 
-    <p>
-      <button type="submit">Search</button>
-      <a href="search_sitters.html">Clear filters</a>
-    </p>
+        <p>
+            <label for="search_date">Available on:</label>
+            <input type="date" id="search_date" name="Date"
+                   value="{{ search_date }}">
+        </p>
 
-  </form>
+        <p>
+            <button type="submit">Search</button>
+            <a href="/search_sitters">Clear filters</a>
+        </p>
+    </form>
 
-  <hr>
+    <hr>
 
-  <h2>Results</h2>
+    <h2>Results</h2>
 
-  <!-- One article per sitter. the names here are placeholders, when we use flask it should show results of the query. -->
-  <article>
-    <h3>Jack Turner &mdash; 4.8 stars</h3>
-  	<p>Location: 909 Cedar Road</p>
-  	<p>Available: Nov 16, 8:00 AM &ndash; 12:00 PM; Nov 17, 1:00 PM &ndash; 5:00 PM</p>
-  	<p><a href="view_sitter.html?Sitter_ID=9">View profile</a></p>
-  </article>
+    {% if sitters %}
+        {% for sitter in sitters %}
+            <article>
+                <h3>
+                    {{ sitter.Fname }} {{ sitter.Lname }}
+                    &mdash; {{ sitter.Star_Rating }} stars
+                </h3>
 
-  <hr>
+                <p>Location: {{ sitter.Address }}</p>
+                <p>Availability:</p>
 
-  <article>
-    <h3>Ruby Diaz &mdash; 4.6 stars</h3>
-  	<p>Location: 110 Willow Avenue</p>
-  	<p>Available: Nov 16, 9:00 AM &ndash; 3:00 PM; Nov 18, 8:00 AM &ndash; 11:00 AM</p>
-  	<p><a href="view_sitter.html?Sitter_ID=10">View profile</a></p>
-  </article>
+                {% if sitter.Availability %}
+                    <ul>
+                        {% for window in sitter.Availability %}
+                            <li>
+                                {{ window.Date }}:
+                                {{ window.Start_Time }} -
+                                {{ window.End_Time }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No availability listed.</p>
+                {% endif %}
 
-  <hr>
-
-  <!-- Shown instead of the articles when the search matches nobody. -->
-  <p><em>No sitters match your search. Try fewer filters.</em></p>
+                <p>
+                    <a href="/sitter/{{ sitter.Sitter_ID }}">View profile</a>
+                </p>
+            </article>
+            <hr>
+        {% endfor %}
+    {% else %}
+        <p><em>No sitters match your search. Try fewer filters.</em></p>
+    {% endif %}
 
 </body>
 </html>
