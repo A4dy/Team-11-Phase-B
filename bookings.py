@@ -80,3 +80,42 @@ def my_requests():
         requests=list(requests_by_id.values())
     )
 
+
+@bookings_bp.route("/request", methods=["GET"])
+def request_form():
+    if session.get("account_type") != "Customer":
+        return redirect("/login")
+
+    customer_id = session.get("account_id")
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    S.Sitter_Account_ID AS Sitter_ID,
+                    A.Fname,
+                    A.Lname,
+                    S.Star_Rating
+                FROM Sitter_Account S
+                JOIN Account A
+                    ON S.Sitter_Account_ID = A.Account_ID
+                ORDER BY A.Fname, A.Lname
+            """)
+            sitters = cur.fetchall()
+
+            cur.execute("""
+                SELECT Pet_Name, Pet_Age, Pet_Breed
+                FROM Pet
+                WHERE Customer_ID = %s
+                ORDER BY Pet_Name
+            """, (customer_id,))
+            pets = cur.fetchall()
+    finally:
+        conn.close()
+
+    return render_template(
+        "request_form.html",
+        sitters=sitters,
+        pets=pets
+    )
