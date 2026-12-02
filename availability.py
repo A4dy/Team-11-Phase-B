@@ -89,3 +89,144 @@ def add_availability():
         "add_availability.html",
         windows=windows
     )
+
+
+@availability_bp.route("/edit_window", methods=["GET", "POST"])
+def edit_window():
+    if session.get("account_type") != "Sitter":
+        return redirect("/login")
+
+    sitter_id = session.get("account_id")
+
+    conn = get_db()
+
+    try:
+        with conn.cursor() as cur:
+
+            # GET: Find the availability window being edited
+            if request.method == "GET":
+                original_date = request.args.get("Date")
+                original_start = request.args.get("Start_Time")
+
+                if not original_date or not original_start:
+                    flash("Please select an availability window to edit.")
+                    return redirect("/add_availability")
+
+                try:
+                    original_date = date.fromisoformat(original_date)
+                    original_start = time.fromisoformat(original_start)
+                except ValueError:
+                    flash("Invalid availability window.")
+                    return redirect("/add_availability")
+
+                cur.execute("""
+                    SELECT Date, Start_Time, End_Time
+                    FROM Availability_Window
+                    WHERE Sitter_ID = %s
+                      AND Date = %s
+                      AND Start_Time = %s
+                """, (sitter_id, original_date, original_start))
+
+                window = cur.fetchone()
+
+                if not window:
+                    flash("Availability window not found.")
+                    return redirect("/add_availability")
+
+                # Format times for HTML time inputs (HH:MM)
+                window["Start_Time"] = str(window["Start_Time"])[:5].zfill(5)
+                window["End_Time"] = str(window["End_Time"])[:5].zfill(5)
+
+                return render_template(
+                    "edit_window.html",
+                    window=window
+                )
+
+            # POST: Process the submitted changes
+            try:
+                original_date = date.fromisoformat(
+                    request.form.get("Original_Date", "")
+                )
+                original_start = time.fromisoformat(
+                    request.form.get("Original_Start_Time", "")
+                )
+
+                new_date = date.fromisoformat(
+                    request.form.get("Date", "")
+                )
+                new_start = time.fromisoformat(
+                    request.form.get("Start_Time", "")
+                )
+                new_end = time.fromisoformat(
+                    request.form.get("End_Time", "")
+                )
+
+            except (ValueError, TypeError):
+                flash("Please enter valid dates and times.")
+                return redirect("/add_availability")
+
+            if new_date < date.today():
+                flash("The availability date cannot be in the past.")
+                return redirect("/add_availability")
+
+            if new_end <= new_start:
+                flash("The end time must be after the start time.")
+                return redirect("/add_availability")
+
+            # Confirm the original window belongs to this sitter
+            cur.execute("""
+                SELECT Sitter_ID
+                FROM Availability_Window
+                WHERE Sitter_ID = %s
+                  AND Date = %s
+                  AND Start_Time = %s
+            """, (sitter_id, original_date, original_start))
+
+            if not cur.fetchone():
+                flash("Availability window not found.")
+                return redirect("/add_availability")
+
+            # Check whether the new primary key already belongs to another window
+            cur.execute("""
+                SELECT Sitter_ID
+                FROM Availability_Window
+                WHERE Sitter_ID = %s
+                  AND Date = %s
+                  AND Start_Time = %s
+                  AND NOT (Date = %s AND Start_Time = %s)
+            """, (
+                sitter_id,
+                new_date,
+                new_start,
+                original_date,
+                original_start
+            ))
+
+            if cur.fetchone():
+                flash("Another availability window already has that date and start time.")
+                return redirect("/add_availability")
+
+            # Update the availability window
+            cur.execute("""
+                UPDATE Availability_Window
+                SET Date = %s,
+                    Start_Time = %s,
+                    End_Time = %s
+                WHERE Sitter_ID = %s
+                  AND Date = %s
+                  AND Start_Time = %s
+            """, (
+                new_date,
+                new_start,
+                new_end,
+                sitter_id,
+                original_date,
+                original_start
+            ))
+
+        flash("Availability window updated successfully!")
+
+    finally:
+        conn.close()
+
+    return redirect("/add_availability")
