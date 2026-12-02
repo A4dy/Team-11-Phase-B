@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Pets</title>
+</head>
+
+<body>
+    <h1>My Pets</h1>
+
+    <a href="/add_pet">Add a Pet</a>
+
+    {% if pets %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Breed</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for pet in pets %}
+                    <tr>
+                        <td>{{ pet.Pet_Name }}</td>
+                        <td>{{ pet.Pet_Age }}</td>
+                        <td>{{ pet.Pet_Breed }}</td>
+                        <td>{{ pet.Pet_Notes or "None" }}</td>
+                        <td>
+                            <a href="/edit_pet?pet_name={{ pet.Pet_Name }}">Edit</a>
+
+                            <form action="/delete_pet" method="POST">
+                                <input type="hidden" name="Pet_Name"
+                                       value="{{ pet.Pet_Name }}">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You haven't added any pets yet.</p>
+    {% endif %}
+</body>
+</html>
