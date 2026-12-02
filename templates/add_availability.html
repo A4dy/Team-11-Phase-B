@@ -1,64 +1,71 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Add Availability - Pet Match</title>
+    <title>Add Availability - Pet Match</title>
 </head>
 <body>
-  <!-- Sitter adds a row to Availability_Window. Sitter_ID is the logged-in sitter. -->
 
-  <h1>Pet Match</h1>
-  <h2>Add an Availability Window</h2>
+    <h1>Pet Match</h1>
+    <h2>Add an Availability Window</h2>
 
-  {% with messages = get_flashed_messages() %}
-    {% for message in messages %}
-        <p>{{ message }}</p>
-    {% endfor %}
-  {% endwith %}
-
-  <p>
-    <a href="/sitter_home">Sitter home</a> |
-    <a href="/incoming_requests">Incoming requests</a>
-  </p>
-
-  <!-- Key is Sitter_ID + Date + Start_Time. The sitter supplies the end time. -->
-  <form method="post" action="/add_availability">
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
 
     <p>
-      <label for="avail_date">Date:</label>
-      <input type="date" id="avail_date" name="Date" required>
+        <a href="/sitter_home">Sitter home</a> |
+        <a href="/incoming_requests">Incoming requests</a>
     </p>
 
-    <p>
-      <label for="avail_start">Start Time:</label>
-      <input type="time" id="avail_start" name="Start_Time" required>
-    </p>
+    <form method="post" action="/add_availability">
 
-    <p>
-      <label for="avail_end">End Time:</label>
-      <input type="time" id="avail_end" name="End_Time" required>
-    </p>
+        <p>
+            <label for="avail_date">Date:</label>
+            <input type="date" id="avail_date" name="Date" required>
+        </p>
 
-    <p>
-      <button type="submit">Save Window</button>
-    </p>
+        <p>
+            <label for="avail_start">Start Time:</label>
+            <input type="time" id="avail_start" name="Start_Time" required>
+        </p>
 
-  </form>
+        <p>
+            <label for="avail_end">End Time:</label>
+            <input type="time" id="avail_end" name="End_Time" required>
+        </p>
 
-  <h2>Your Windows</h2>
-  {% if windows %}
-    {% for window in windows %}
-        <article>
-            <h3>{{ window.Date }}</h3>
-            <p>{{ window.Start_Time }} – {{ window.End_Time }}</p>
+        <p>
+            <button type="submit">Save Window</button>
+        </p>
 
-            <a href="/edit_window?Date={{ window.Date }}&Start_Time={{ window.Start_Time }}">
-                Edit
-            </a>
-        </article>
-    {% endfor %}
-  {% else %}
-    <p>You haven't added any availability windows yet.</p>
-  {% endif %}
-  
+    </form>
+
+    <h2>Your Windows</h2>
+
+    {% if windows %}
+        {% for window in windows %}
+            <article>
+                <h3>{{ window.Date }}</h3>
+                <p>{{ window.Start_Time }} – {{ window.End_Time }}</p>
+
+                <a href="/edit_window?Date={{ window.Date }}&Start_Time={{ window.Start_Time }}">
+                    Edit
+                </a>
+
+                <form method="post" action="/delete_window">
+                    <input type="hidden" name="Date" value="{{ window.Date }}">
+                    <input type="hidden" name="Start_Time" value="{{ window.Start_Time }}">
+
+                    <button type="submit">Delete</button>
+                </form>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p>You haven't added any availability windows yet.</p>
+    {% endif %}
+
 </body>
 </html>
