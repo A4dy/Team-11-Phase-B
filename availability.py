@@ -344,12 +344,8 @@ def incoming_requests():
                         "Date": row["Date_Requested"].strftime(
                             "%B %d, %Y"
                         ),
-                        "Start_Time": row["Start_Time"].strftime(
-                            "%I:%M %p"
-                        ).lstrip("0"),
-                        "End_Time": row["End_Time"].strftime(
-                            "%I:%M %p"
-                        ).lstrip("0"),
+                        "Start_Time": format_time(row["Start_Time"]),
+                        "End_Time": format_time(row["End_Time"]),
                         "Task_Notes": row["Task_Notes"],
                         "Status": row["Status"],
                         "Cost": row["Cost"],
@@ -368,10 +364,10 @@ def incoming_requests():
     finally:
         conn.close()
 
+    return redirect("/add_availability")
+
     return render_template(
         "incoming_requests.html",
         requests=requests_list
     )
 
-
-    return redirect("/add_availability")
