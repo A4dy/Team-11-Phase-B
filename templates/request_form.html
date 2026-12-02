@@ -33,7 +33,8 @@
                 <option value="">Select a sitter</option>
 
                 {% for sitter in sitters %}
-                    <option value="{{ sitter.Sitter_ID }}">
+                    <option value="{{ sitter.Sitter_ID }}"
+                        {% if form.get('Sitter_ID', '') == sitter.Sitter_ID|string %}selected{% endif %}>
                         {{ sitter.Fname }} {{ sitter.Lname }}
                         (Rating: {{ sitter.Star_Rating }})
                     </option>
@@ -44,19 +45,22 @@
         <p>
             <label for="date_requested">Date:</label>
             <input type="date" id="date_requested"
-                   name="Date_Requested" required>
+                   name="Date_Requested"
+                   value="{{ form.get('Date_Requested', '') }}" required>
         </p>
 
         <p>
             <label for="start_time">Start Time:</label>
             <input type="time" id="start_time"
-                   name="Start_Time" required>
+                   name="Start_Time"
+                   value="{{ form.get('Start_Time', '') }}" required>
         </p>
 
         <p>
             <label for="end_time">End Time:</label>
             <input type="time" id="end_time"
-                   name="End_Time" required>
+                   name="End_Time"
+                   value="{{ form.get('End_Time', '') }}" required>
         </p>
 
         <fieldset>
@@ -70,6 +74,7 @@
                             id="pet_{{ loop.index }}"
                             name="Pet_Name"
                             value="{{ pet.Pet_Name }}"
+                            {% if pet.Pet_Name in selected_pets %}checked{% endif %}
                         >
                         <label for="pet_{{ loop.index }}">
                             {{ pet.Pet_Name }}
@@ -86,11 +91,18 @@
             <label for="task_notes">Notes for the sitter:</label><br>
             <textarea id="task_notes" name="Task_Notes"
                       rows="4" cols="40"
-                      placeholder="Keys, feeding times, anything else"></textarea>
+                      placeholder="Keys, feeding times, anything else">{{ form.get('Task_Notes', '') }}</textarea>
         </p>
 
+        <p>Price: $10.00 per hour per pet.</p>
+
+        {% if cost is not none %}
+            <p><strong>Cost of this request: ${{ cost }}</strong></p>
+        {% endif %}
+
         <p>
-            <button type="submit">Send Request</button>
+            <button type="submit" name="action" value="calculate">Calculate Cost</button>
+            <button type="submit" name="action" value="submit">Send Request</button>
         </p>
 
     </form>
