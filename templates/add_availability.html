@@ -50,6 +50,10 @@
         <article>
             <h3>{{ window.Date }}</h3>
             <p>{{ window.Start_Time }} – {{ window.End_Time }}</p>
+
+            <a href="/edit_window?Date={{ window.Date }}&Start_Time={{ window.Start_Time }}">
+                Edit
+            </a>
         </article>
     {% endfor %}
   {% else %}
