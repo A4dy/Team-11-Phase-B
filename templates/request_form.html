@@ -10,14 +10,14 @@
   <h2>Request a Sitter</h2>
 
   <p>
-    <a href="customer_home.html">Customer home</a> |
-    <a href="search_sitters.html">Search sitters</a> |
-    <a href="my_requests.html">My requests</a> |
-    <a href="add_pet.html">Add a pet</a>
+    <a href="/customer_home">Customer home</a> |
+    <a href="/search_sitters">Search sitters</a> |
+    <a href="/my_requests">My requests</a> |
+    <a href="/my_pets">My pets</a>
   </p>
 
   <!-- Status starts as Pending. Cost is stored on the request when it is saved. -->
-  <form method="post" action="my_requests.html">
+  <form method="post" action="request">
     <input type="hidden" name="Status" value="Pending">
 
     <!-- Leave Sitter_ID blank to request any available sitter. -->
@@ -65,7 +65,7 @@
 
   </form>
 
-  <p>Pet not listed? <a href="add_pet.html">Add a pet</a> first.</p>
+  <p>Pet not listed? <a href="/add_pet">Add a pet</a> first.</p>
 
 </body>
 </html>
