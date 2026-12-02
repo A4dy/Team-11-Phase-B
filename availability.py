@@ -229,4 +229,44 @@ def edit_window():
     finally:
         conn.close()
 
+
+@availability_bp.route("/delete_window", methods=["POST"])
+def delete_window():
+    if session.get("account_type") != "Sitter":
+        return redirect("/login")
+
+    sitter_id = session.get("account_id")
+
+    try:
+        original_date = date.fromisoformat(
+            request.form.get("Date", "")
+        )
+        original_start = time.fromisoformat(
+            request.form.get("Start_Time", "")
+        )
+    except (ValueError, TypeError):
+        flash("Invalid availability window.")
+        return redirect("/add_availability")
+
+    conn = get_db()
+
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                DELETE FROM Availability_Window
+                WHERE Sitter_ID = %s
+                  AND Date = %s
+                  AND Start_Time = %s
+            """, (sitter_id, original_date, original_start))
+
+            if cur.rowcount == 0:
+                flash("Availability window not found.")
+            else:
+                flash("Availability window deleted successfully!")
+
+    finally:
+        conn.close()
+
+    return redirect("/add_availability")    
+
     return redirect("/add_availability")
