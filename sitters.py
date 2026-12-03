@@ -46,17 +46,17 @@ def search_sitters():
             ON SA.Sitter_Account_ID = A.Account_ID
         LEFT JOIN Availability_Window AW
             ON SA.Sitter_Account_ID = AW.Sitter_ID
-        WHERE SA.Star_Rating >= %s
+        WHERE SA.Star_Rating >= ?
     """
 
     params = [min_rating]
 
     if name:
-        sql += " AND (A.Fname LIKE %s OR A.Lname LIKE %s)"
+        sql += " AND (A.Fname LIKE ? OR A.Lname LIKE ?)"
         params.extend([f"%{name}%", f"%{name}%"])
 
     if location:
-        sql += " AND A.Address LIKE %s"
+        sql += " AND A.Address LIKE ?"
         params.append(f"%{location}%")
 
     if search_date:
@@ -65,7 +65,7 @@ def search_sitters():
                 SELECT 1
                 FROM Availability_Window AW2
                 WHERE AW2.Sitter_ID = SA.Sitter_Account_ID
-                AND AW2.Date = %s
+                AND AW2.Date = ?
             )
         """
         params.append(search_date)
@@ -78,8 +78,16 @@ def search_sitters():
 
     try:
         with conn.cursor() as cur:
-            cur.execute(sql, params)
-            rows = cur.fetchall()
+            cur.execute("PREPARE sitter_search FROM %s", (sql,))
+            try:
+                # MySQL EXECUTE takes one session variable per placeholder.
+                variables = [f"@search_arg_{i}" for i in range(len(params))]
+                assignments = ", ".join(variable + " = %s" for variable in variables)
+                cur.execute("SET " + assignments, params)
+                cur.execute("EXECUTE sitter_search USING " + ", ".join(variables))
+                rows = cur.fetchall()
+            finally:
+                cur.execute("DEALLOCATE PREPARE sitter_search")
     finally:
         conn.close()
 
