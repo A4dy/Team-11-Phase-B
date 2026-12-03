@@ -71,7 +71,7 @@ def add_pet():
             cur.execute(
                 "INSERT INTO Pet "
                 "(Customer_ID, Pet_Name, Pet_Age, Pet_Breed, Pet_Notes) "
-                "VALUES (%s, %s, %s, %s, %s)",
+                "VALUES (session.get("account_id"), request.form.get("Pet_Name", "").strip(), request.form.get("Pet_Age", "").strip(), request.form.get("Pet_Breed", "").strip(), request.form.get("Pet_Notes", "").strip())",
                 (customer_id, pet_name, pet_age, pet_breed, pet_notes or None)
             )
 
