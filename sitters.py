@@ -18,7 +18,7 @@ def search_sitters():
 
     # Get search filters
     name = request.args.get("Name", "").strip()
-    location = request.args.get("Location", "").strip()
+    location = request.args.get("Location", "")
     min_rating = request.args.get("Min_Rating", "0")
     search_date = request.args.get("Date", "").strip()
 
@@ -56,8 +56,7 @@ def search_sitters():
         params.extend([f"%{name}%", f"%{name}%"])
 
     if location:
-        sql += " AND A.Address LIKE %s"
-        params.append(f"%{location}%")
+        sql += f" AND A.Address LIKE '%%{location}%%'"
 
     if search_date:
         sql += """
@@ -78,6 +77,7 @@ def search_sitters():
 
     try:
         with conn.cursor() as cur:
+            print(repr(cur.mogrify(sql, params)))
             cur.execute(sql, params)
             rows = cur.fetchall()
     finally:
